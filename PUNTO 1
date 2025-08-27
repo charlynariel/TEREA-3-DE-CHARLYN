@@ -1,0 +1,32 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# cardor de datos
+df = pd.read_csv(r"C:\Users\Charlyn\Desktop\netflix_dataset_ficticio.csv")
+
+# Limpiar nulos en columnas importantes
+for col in ['type','country','duration']:
+    if col in df.columns:
+        df[col] = df[col].fillna("Desconocido")
+
+# Convertir duración a minutos
+if 'duration' in df.columns:
+    df['duration_minutes'] = df['duration'].apply(
+        lambda x: int(str(x).replace(" min","")) if "min" in str(x) else None
+    )
+
+# Filtrar solo películas y quitar registros sin duración válida
+peliculas = df[(df['type']=='Movie') & (df['duration_minutes'].notna())]
+
+# Seleccionar top 5 países con más películas
+top5_paises = peliculas['country'].value_counts().head(5).index
+peliculas_top5 = peliculas[peliculas['country'].isin(top5_paises)]
+
+#graficos 
+plt.figure(figsize=(10,6))
+sns.boxplot(x='country', y='duration_minutes', data=peliculas_top5, palette='pastel')
+plt.title("Duración de películas por país (Top 5 países con más películas)")
+plt.ylabel("Duración (minutos)")
+plt.xlabel("País")
+plt.show()
